@@ -75,7 +75,9 @@ class ImageBuildTest(unittest.TestCase):
                 member.size = len(data)
                 archive.addfile(member, io.BytesIO(data))
             if extra:
-                archive.addfile(extra)
+                with tempfile.TemporaryFile() as payload:
+                    payload.truncate(extra.size)
+                    archive.addfile(extra, payload)
         self.contract["archive_sha256"] = hashlib.sha256(self.archive.read_bytes()).hexdigest()
         (self.recipe / "source.json").write_text(json.dumps(self.contract))
 

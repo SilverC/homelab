@@ -20,6 +20,13 @@
       ]
     },
     {
+      "id": "agentbox-foundation",
+      "lifecycle": "staged",
+      "source": "IaC/homelab/us-west-2/apps/agentbox-foundation/stack.hcl",
+      "reason": "Automatic sync disabled until the AgentBox pilot prerequisites and qualification checks pass.",
+      "monitorIds": []
+    },
+    {
       "id": "argocd-image-updater",
       "lifecycle": "active",
       "source": "clusters/homelab/apps/argocd-image-updater/values.yaml",
@@ -433,6 +440,13 @@
       "lifecycle": "staged",
       "source": "IaC/homelab/us-west-2/apps/openclaw-enterprise-foundation/stack.hcl",
       "reason": "Automatic sync disabled; dormant enterprise foundation is not activated.",
+      "monitorIds": []
+    },
+    {
+      "id": "platform-agentbox-kata",
+      "lifecycle": "staged",
+      "source": "IaC/homelab/us-west-2/apps/platform-agentbox-kata/stack.hcl",
+      "reason": "Automatic sync disabled until the worker, Talos Kata extension, storage and network are qualified.",
       "monitorIds": []
     },
     {
