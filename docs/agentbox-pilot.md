@@ -44,7 +44,9 @@ their local AgentBox inventory automatically.
 Workload admission requires `agentbox-kata`, the unprivileged
 `agentbox-runtime` service account, disabled token automounting and ordinary
 scheduler placement. It validates both StatefulSet templates and resulting
-Pods. RuntimeClass scheduling requires a worker labeled
+Pods. Workloads cannot select a PriorityClass or supply nonzero numeric priority;
+the API server's normal default of numeric zero remains allowed. RuntimeClass
+scheduling requires a worker labeled
 `agentbox.dev/kata-pilot=qualified`; this change labels no node. Baseline Pod
 Security permits the provider's root initialization and root supervisor while
 blocking privileged containers, host namespaces and direct hostPath volumes.
@@ -213,7 +215,8 @@ separately; pull and signature verification are not a vulnerability scan.
    published image. Repeat provider lifecycle and both-direction namespace
    isolation checks using the two test accounts. Test omission/change of RuntimeClass,
    direct host access, wrong storage class, external Service and quota excess
-   as rejected requests. Confirm ordinary initialization still succeeds.
+   as rejected requests. Complete the priority checks below and confirm ordinary
+   initialization still succeeds.
 6. Verify ownership/mode, write/read, stop/start, Pod replacement with retained
    PVC, then destruction and volume reclamation. Prove DNS/provider access,
    denied cross-namespace/private egress and authenticated port-forward under
@@ -287,8 +290,41 @@ shortcut for account-bearing volumes.
 
 ## Validation and rollback
 
+Before activation, an operator must confirm that the cluster has no global
+default PriorityClass:
+
+```sh
+kubectl --context YOUR_OPERATOR_CONTEXT get priorityclasses -o json |
+  jq -e 'all(.items[]; .globalDefault != true)'
+```
+
+Kubernetes [priority admission](https://github.com/kubernetes/kubernetes/blob/v1.35.0/plugin/pkg/admission/priority/admission.go)
+injects a global default's class name into otherwise ordinary Pods. The pilot
+rejects that name, including a global default with value zero. If this check
+fails, keep developer access disabled and review an explicit priority design;
+do not remove a cluster-wide default to activate this pilot. Priority zero does
+not prevent preemption of negative-priority workloads.
+
+After an ordinary provider box starts, use its developer context for these
+server dry runs against the existing StatefulSet. Both requests must be denied
+by `agentbox-pilot-workloads`, and the stored workload must remain unchanged:
+
+```sh
+kubectl --context YOUR_SCOPED_CONTEXT -n agentbox-pilot-a \
+  patch statefulset YOUR_BOX_STATEFULSET --type merge --dry-run=server \
+  -p '{"spec":{"template":{"spec":{"priorityClassName":"system-node-critical"}}}}'
+kubectl --context YOUR_SCOPED_CONTEXT -n agentbox-pilot-a \
+  patch statefulset YOUR_BOX_STATEFULSET --type merge --dry-run=server \
+  -p '{"spec":{"template":{"spec":{"priority":1}}}}'
+```
+
+Repeat the first request with `system-cluster-critical` and for developer B in
+`agentbox-pilot-b`. Confirm the normal resulting Pods have no selected priority
+class and numeric priority zero. A successful metadata-only dry-run patch must
+still work, proving normal updates are permitted.
+
 The focused offline suite renders the real Kustomization and checks scoped
-management permissions, runtime/storage admission selection, network boundaries,
+management permissions, runtime/storage/priority admission selection, network boundaries,
 quota accounting and dormant application registration. Run it in the repo's
 normal toolchain:
 
