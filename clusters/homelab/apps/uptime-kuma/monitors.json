@@ -20,6 +20,13 @@
       ]
     },
     {
+      "id": "agentbox-foundation",
+      "lifecycle": "staged",
+      "source": "IaC/homelab/us-west-2/apps/agentbox-foundation/stack.hcl",
+      "reason": "Automatic sync disabled until the AgentBox pilot prerequisites and qualification checks pass.",
+      "monitorIds": []
+    },
+    {
       "id": "argocd-image-updater",
       "lifecycle": "active",
       "source": "clusters/homelab/apps/argocd-image-updater/values.yaml",
