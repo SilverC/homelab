@@ -42,6 +42,13 @@ spec:
         variables.podSpec.schedulerName == 'default-scheduler'
       message: AgentBox workloads must use the default scheduler.
     - expression: >-
+        !has(variables.podSpec.priorityClassName) ||
+        variables.podSpec.priorityClassName == ''
+      message: AgentBox workloads must not select a priority class.
+    - expression: >-
+        !has(variables.podSpec.priority) || variables.podSpec.priority == 0
+      message: AgentBox workloads must use numeric priority zero.
+    - expression: >-
         has(variables.podSpec.volumes) &&
         variables.podSpec.volumes.all(v, has(v.persistentVolumeClaim))
       message: >-
