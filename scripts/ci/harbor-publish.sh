@@ -24,7 +24,7 @@ core_publication=false
 enterprise_publication=false
 agentbox_publication=false
 publisher_password_parameter=/homelab/harbor/robot-push-password
-publisher_username='robot$homelab+publisher'
+publisher_username="robot\$homelab+publisher"
 signing_registry_key=signing-docker-config
 signing_password_key=robot-push-password
 publish_phase="preflight"
@@ -64,7 +64,7 @@ if [[ "$mode" == publish-agentbox ]]; then
   publish_names=(homelab-agentbox-runtime)
   publish_outputs=(image)
   publisher_password_parameter=/homelab/harbor/agentbox-robot-push-password
-  publisher_username='robot$agentbox+publisher'
+  publisher_username="robot\$agentbox+publisher"
   signing_registry_key=agentbox-dockerconfigjson
   signing_password_key=agentbox-robot-push-password
 fi
@@ -542,10 +542,10 @@ else
     [[ -s "$scratch/agentbox-pull-password" ]]
     publish_pull_auth="$scratch/agentbox-pull-auth.json"
     publish_verify_docker="$scratch/agentbox-pull-docker"
-    skopeo login --authfile "$publish_pull_auth" --username 'robot$agentbox+pull' \
+    skopeo login --authfile "$publish_pull_auth" --username "robot\$agentbox+pull" \
       --password-stdin harbor.stinkyboi.com <"$scratch/agentbox-pull-password" >/dev/null
     mkdir "$publish_verify_docker"
-    docker --config "$publish_verify_docker" login --username 'robot$agentbox+pull' \
+    docker --config "$publish_verify_docker" login --username "robot\$agentbox+pull" \
       --password-stdin harbor.stinkyboi.com <"$scratch/agentbox-pull-password" >/dev/null
     rm -f -- "$scratch/agentbox-pull-password"
   fi
