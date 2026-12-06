@@ -27,6 +27,13 @@
       "monitorIds": []
     },
     {
+      "id": "agentbox-local-path-provisioner",
+      "lifecycle": "staged",
+      "source": "clusters/homelab/apps/agentbox-foundation/local-path-application.yaml",
+      "reason": "Automatic sync disabled; foundation sync creates only the child Application, with provisioner workload activation awaiting qualification and separate manual sync.",
+      "monitorIds": []
+    },
+    {
       "id": "argocd-image-updater",
       "lifecycle": "active",
       "source": "clusters/homelab/apps/argocd-image-updater/values.yaml",
