@@ -24,6 +24,13 @@ is a child Application, so registering or syncing the foundation does not start
 it. No live platform root includes its storage resources. Do not enable
 automatic sync as a shortcut around qualification.
 
+The [Kuma catalog](../clusters/homelab/apps/uptime-kuma/monitors.json) classifies
+the provisioner as staged even when its child Application exists after the
+foundation sync. Before syncing the provisioner itself or enabling its
+automatic sync, change that classification to active and add enabled coverage
+for its actual workloads in the same reviewed activation change. A staged
+catalog entry does not establish live workload health.
+
 ## Developer boundary and capacity
 
 `agentbox-pilot-a` and `agentbox-pilot-b` are separate developer boundaries.
