@@ -2546,6 +2546,13 @@ python3 -I scripts/ci/uptime-kuma-backup-test.py
 
 Catalog checks reconcile app ownership/lifecycle and reject missing coverage,
 unsafe targets and cadence claims that disagree with committed scrape sources.
+Source discovery combines Terragrunt app stacks with the
+[checker's explicit owning-source registry](../../scripts/ci/uptime-kuma-check.py)
+for applications outside the conventional app directories. Register a child
+Application in that shared registry and the catalog before its first sync;
+omitting the staged AgentBox provisioner now fails the offline check as well
+as the live/source union check. A disabled child Application is classified
+without claiming that its workloads are running or monitored.
 Real Prometheus evaluation tests the 15-second source boundary: age 30 is
 eligible, age 31 is stale. Native adapter tests cover ownership, duplicate
 preflight, uncertain adds, settings retention and serialized repeatability.
